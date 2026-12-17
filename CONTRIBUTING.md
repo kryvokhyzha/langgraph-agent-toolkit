@@ -23,11 +23,12 @@ The sync command creates `.venv` and installs the locked development groups and
 all optional features. Source imports use the repository path. Keep `--no-sync`
 on later commands to preserve the selected environment.
 
-Use `--extra all`, not `--all-extras`. The latter selects three incompatible
-Langfuse SDK versions. To work with SDK v2, add `--extra langfuse-v2` to the
-sync command. Use one selector from `langfuse-v2`, `langfuse-v3`, or
-`langfuse-v4`. These extras select the Python SDK, not a Langfuse server. See
-the [installation guide](docs/installation.rst) for smaller feature selections.
+Use `--extra all`. The `--all-extras` option selects four incompatible Langfuse
+SDK versions. To test SDK v2 or v3, add `--no-dev --group tests` and one of
+`--extra langfuse-v2` or `--extra langfuse-v3` to the sync command. The lint
+tools require a newer version of `packaging` than these SDKs allow. Run the
+hooks in the default environment. See the
+[installation guide](docs/installation.rst) for other feature selections.
 
 Keep real credentials outside committed files. Local tests disable `.env`
 loading and use fake models or local protocol servers. Do not copy deployment

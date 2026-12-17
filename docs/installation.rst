@@ -147,14 +147,16 @@ keeps the complete feature set and uses SDK v5 in the default lockfile selection
 It does not force a generation selector. SDK v5 requires server 4.59.0 or later.
 Use ``langfuse-v4`` for a server v3 deployment.
 
-Add one selector to use another SDK generation, when all dependencies permit it:
+For SDK v2 and v3, omit the default development group. The lint tools require
+``packaging>=26.3``. Both SDKs require older versions. Add the tests separately.
 
 .. code-block:: bash
 
-   uv sync --frozen --no-install-project --extra all --extra langfuse-v2
+   uv sync --frozen --no-install-project --no-dev --group tests --extra all --extra langfuse-v2
 
-Use ``langfuse-v3``, ``langfuse-v4``, or ``langfuse-v5`` in the same position. Keep the selected
-SDK generation in the deployment's install command and lockfile.
+Replace ``langfuse-v2`` with ``langfuse-v3`` for SDK v3. SDK v4 and v5 support
+the default development group. Keep the selected SDK generation in the
+deployment's install command and lockfile.
 
 The lockfile fixes the complete source environment. The wheel metadata limits
 the graph and model framework APIs to the versions supported by this release.

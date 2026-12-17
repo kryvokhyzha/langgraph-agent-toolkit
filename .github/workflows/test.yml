@@ -40,6 +40,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  audit:
+    uses: ./.github/workflows/audit.yml
+
   pre-commit:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

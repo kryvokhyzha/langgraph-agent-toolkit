@@ -1,0 +1,52 @@
+name: Dependency audit
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@v10.1.0
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - name: Check the locked dependencies against PyPI advisories
+        env:
+          # pip-audit evaluates environment markers with its own interpreter.
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          requirements="$RUNNER_TEMP/requirements-audit.txt"
+          status=0
+          # The Langfuse SDK extras require separate exports.
+          for sdk in langfuse-v2 langfuse-v3 langfuse-v4 langfuse-v5; do
+            echo "Checking $sdk"
+            groups=(--all-groups)
+            # The lint group conflicts with SDK v2 and v3. Audit it with v4 and v5.
+            if [[ "$sdk" == langfuse-v[23] ]]; then
+              groups+=(--no-group dev --no-group lint)
+            fi
+            uv export --frozen --no-emit-local --quiet "${groups[@]}" \
+              --extra all --extra "$sdk" -o "$requirements"
+            uv tool run pip-audit==2.10.1 --disable-pip --require-hashes \
+              --strict -r "$requirements" || status=1
+          done
+          exit "$status"

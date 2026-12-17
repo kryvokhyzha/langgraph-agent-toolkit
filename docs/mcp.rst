@@ -27,7 +27,7 @@ No MCP connections start when the package or a blueprint is imported.
 
 LangChain added its built-in MCP integration in version 1.4.0.
 This namespace is in beta.
-The toolkit limits LangChain to ``<1.5`` and FastMCP to ``<4.2``.
+The toolkit requires LangChain ``>=1.6.0,<1.7`` and FastMCP ``>=4.1.4,<4.2``.
 See the `LangChain announcement
 <https://www.langchain.com/blog/mcp-in-langchain-stateless-protocol-elicitation-and-more>`_.
 
@@ -170,7 +170,8 @@ For HTTP tools with larger SSE responses, set ``max_sse_event_size`` on that
 server. For example, ``"max_sse_event_size":2097152`` allows a 2 MiB event.
 This limit includes the event's JSON data. A large text result can need more
 space after JSON encoding. Keep the limit bounded to control per-call memory.
-An oversized response fails the call. The toolkit does not repeat the operation.
+An oversized response fails the call. LangChain returns a tool message with
+``status="error"``. The toolkit does not repeat the operation.
 The result can already be committed on the remote server.
 
 The built-in retry middleware retries local tools only.
@@ -277,7 +278,8 @@ Match ``content`` to the requested form schema.
 Answer every request key in that interrupt.
 
 For multiple pending interrupts, put the answers in ``input.resume``.
-Use every actual interrupt ID as a key:
+Use the current interrupt IDs as keys. Each new round has new IDs.
+After a lost response, read ``pending_interrupts`` from history before replying.
 
 .. code-block:: json
 

@@ -251,12 +251,25 @@ def binary_backend(directory):
     )
 
 
+def assert_offloaded_image(image: dict, digest: str) -> None:
+    """Check the two blob reference formats that Deep Agents 0.7 supports."""
+    metadata = {"type": "image", "mime_type": "image/png"}
+    reference = {"deepagents_blob": digest}
+    assert image in (metadata | reference, metadata | {"extras": reference})
+
+
+def assert_inline_image(image: dict, encoded: str) -> None:
+    """Verify that the image contains the original bytes and no blob reference."""
+    assert image["base64"] == encoded
+    assert "deepagents_blob" not in image
+    assert "deepagents_blob" not in image.get("extras", {})
+
+
 async def test_binary_content_stays_inline_by_default():
     payload = b"synthetic image bytes"
     model = ScriptedModel(responses=[AIMessage("Image received.")])
     result = await blueprint.build_graph(model=model).ainvoke({"messages": [binary_message(payload)]})
-    assert result["messages"][0].content[1]["base64"] == base64.b64encode(payload).decode("ascii")
-    assert "deepagents_blob" not in result["messages"][0].content[1]
+    assert_inline_image(result["messages"][0].content[1], base64.b64encode(payload).decode("ascii"))
 
 
 @pytest.mark.parametrize("blob_state", ["present", "missing", "corrupt"])
@@ -276,13 +289,13 @@ async def test_binary_references_survive_restart_and_handle_unavailable_blobs(tm
         checkpoint = await saver.aget_tuple(config)
         state = await graph.aget_state(config)
         saved_image = state.values["messages"][0].content[1]
-        assert saved_image == {"type": "image", "mime_type": "image/png", "deepagents_blob": digest}
+        assert_offloaded_image(saved_image, digest)
         assert encoded not in str(checkpoint.checkpoint)
         assert encoded not in str(state.values)
         assert "_blob_payloads" not in checkpoint.checkpoint["channel_values"]
         history = [state async for state in graph.aget_state_history(config)]
         assert any(encoded in str(state.values.get("messages")) for state in history)
-        assert model.seen[-1][1].content[1]["base64"] == encoded
+        assert_inline_image(model.seen[-1][1].content[1], encoded)
     assert (directory / digest).read_bytes() == payload
 
     if blob_state == "missing":
@@ -300,14 +313,13 @@ async def test_binary_references_survive_restart_and_handle_unavailable_blobs(tm
         assert result["messages"][-1].content == "Conversation restored."
         image = next(message for message in restored_model.seen[-1] if isinstance(message, HumanMessage)).content[1]
         if blob_state == "present":
-            assert image["base64"] == encoded
-            assert "deepagents_blob" not in image
+            assert_inline_image(image, encoded)
         else:
             assert image["type"] == "text"
             assert "no longer available" in image["text"]
             assert encoded not in str(restored_model.seen[-1])
         saved = await restored.aget_state(config)
-        assert saved.values["messages"][0].content[1]["deepagents_blob"] == digest
+        assert_offloaded_image(saved.values["messages"][0].content[1], digest)
         await saver.adelete_thread(config["configurable"]["thread_id"])
         assert await saver.aget_tuple(config) is None
     if blob_state == "present":
@@ -365,10 +377,9 @@ async def test_binary_read_results_are_offloaded_and_restored_for_the_model(tmp_
     graph = blueprint.build_graph(model=model, backend=backend, offload_binary_content=True)
     result = await graph.ainvoke({"messages": [HumanMessage("Read /image.png.")]})
     read = tool_results(result["messages"], "read_file")[0]
-    assert read.content[0]["deepagents_blob"] == hashlib.sha256(payload).hexdigest()
-    assert "base64" not in read.content[0]
+    assert_offloaded_image(read.content[0], hashlib.sha256(payload).hexdigest())
     seen = tool_results(model.seen[-1], "read_file")[0]
-    assert seen.content[0]["base64"] == encoded
+    assert_inline_image(seen.content[0], encoded)
 
 
 async def test_failed_blob_upload_keeps_the_original_media(monkeypatch, tmp_path):

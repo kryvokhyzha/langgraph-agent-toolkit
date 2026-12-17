@@ -14,7 +14,7 @@ pytest.importorskip("deepagents")
 
 import test_postgres_reliability as postgres_tests
 from deepagents.backends import CompositeBackend, StateBackend, StoreBackend
-from test_deepagents import ScriptedModel
+from test_deepagents import ScriptedModel, assert_inline_image, assert_offloaded_image
 
 from langgraph_agent_toolkit.agents.blueprints.deep_agent.agent import build_graph
 
@@ -67,11 +67,7 @@ async def test_postgres_media_restores_after_reopening_store_and_saver(postgres_
             graph = media_graph(model, store, saver)
             await graph.ainvoke({"messages": [HumanMessage(content)]}, config, durability="sync")
             snapshot = await graph.aget_state(config)
-            assert snapshot.values["messages"][0].content[1] == {
-                "type": "image",
-                "mime_type": "image/png",
-                "deepagents_blob": digest,
-            }
+            assert_offloaded_image(snapshot.values["messages"][0].content[1], digest)
             assert encoded not in str(snapshot.values)
             item = await store.aget(namespace, "/" + digest)
             assert item.value["encoding"] == "base64"
@@ -91,8 +87,7 @@ async def test_postgres_media_restores_after_reopening_store_and_saver(postgres_
             restored_image = next(
                 message for message in restored_model.seen[-1] if isinstance(message, HumanMessage)
             ).content[1]
-            assert restored_image["base64"] == encoded
-            assert "deepagents_blob" not in restored_image
+            assert_inline_image(restored_image, encoded)
             await saver.adelete_thread(scoped_id)
             assert await saver.aget_tuple(config) is None
             assert await store.aget(namespace, "/" + digest) is not None

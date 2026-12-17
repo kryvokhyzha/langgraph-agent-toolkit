@@ -158,7 +158,8 @@ results into files for later access. Skills and memory files are optional
 sources of instructions. See the `upstream overview
 <https://docs.langchain.com/oss/python/deepagents/overview>`_.
 
-The toolkit selects Deep Agents 0.7.32. This version includes filesystem
+The repository lockfile selects Deep Agents 0.7.32. The published extra permits
+``deepagents>=0.7.32,<0.8``. Version 0.7.32 includes filesystem
 permission fixes, media recovery, and async subagent updates.
 See :doc:`dependency_releases_2026_10` for each intervening release.
 Task planning remains optional.
@@ -333,6 +334,9 @@ Keep these limits in the application design:
   notice, and the model call continues. Verify required media before treating
   the answer as complete.
 * History returns saved references. It does not restore or download blobs.
+  Deep Agents 0.7.32 stores ``deepagents_blob`` on the content block.
+  Version 0.7.53 stores it in ``extras`` and can read both formats.
+  Use the same Deep Agents version on workers that share checkpoints.
 * Clearing checkpoints does not delete external blobs. Keep blobs while any
   retained checkpoint can reference them. Add explicit retention and cleanup.
 * Restored media still goes to the model. Request-size, provider, token, and

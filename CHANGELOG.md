@@ -6,6 +6,25 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 format. The project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1]
+
+### Security
+
+- Update the locked runtime, UI, and development dependencies. Use LangGraph and
+  LangSmith releases that replace `orjson` with `meteorjson`. Raise the minimum
+  versions of `filelock` and `pydantic-settings`.
+- Check the locked dependencies against PyPI advisories on Linux with Python
+  3.11–3.14. Run the audit in CI, before publication, and daily. Fail the audit
+  if it finds a known vulnerability or cannot check a dependency.
+
+### Changed
+
+- Use the current interrupt IDs for each round of MCP questions. LangGraph now
+  assigns new IDs to subsequent questions. LangChain reports oversized MCP
+  events as tool errors.
+- Keep the lint tools separate from Langfuse SDK v2 and v3. For source checkouts
+  with either SDK, add `--no-dev --group tests` to `uv sync`.
+
 ## [0.11.0]
 
 ### Added

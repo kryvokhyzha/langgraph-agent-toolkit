@@ -1,6 +1,21 @@
 Dependency update review
 ========================
 
+Security fixes for 0.11.1
+-------------------------
+
+The ``0.11.1`` lockfile removes ``orjson``. LangGraph, its SDK and checkpoint
+savers, the Studio API, and LangSmith use ``meteorjson``. The
+`Trail of Bits advisory
+<https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/>`_
+describes the vulnerabilities and the support period for the fork.
+Review upstream support before 31 May 2027.
+
+The service requires ``filelock>=4.3.0``. The service and the client group
+require ``pydantic-settings>=2.14.2``. Streamlit 1.67 permits Pillow 13 and
+removes the need for GitPython. The lockfile also updates the HTTP, authentication,
+telemetry, and development dependencies. See :doc:`testing` for the CI audit.
+
 CA security follow-up: 2026-10-28
 ---------------------------------
 
@@ -29,7 +44,7 @@ release-age delay. The per-package setting permits certificate updates if a
 general delay is supplied later. It does not upgrade an existing lockfile;
 review and merge the dependency update. Other Dependabot rules stay unchanged.
 
-Current baseline: 2026-10-27
+October baseline: 2026-10-27
 ----------------------------
 
 The 0.10.2 candidate now selects the latest stable releases listed below.
@@ -470,9 +485,8 @@ Use the lockfile to reproduce the tested dependency set:
 
 Replace ``--all-extras`` in earlier source installation commands with
 ``--extra all``. The old flag selects the four incompatible SDK selectors.
-The ``all`` extra keeps all features without forcing a selector. It can combine
-with one selector, such as ``--extra all --extra langfuse-v2``, when the complete
-dependency set is compatible.
+The ``all`` extra keeps all features without forcing a selector. See
+:doc:`installation` for SDK v2 and v3 commands that omit the lint tools.
 
 For an application that uses Langfuse server v2, select SDK v2 and commit the
 application's lockfile:
