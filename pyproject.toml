@@ -121,7 +121,7 @@ background = [
 # MCP tools for LangChain agents
 mcp = [
     "langchain[mcp] >= 1.6.0, < 1.7",
-    "fastmcp >= 4.1.4, < 4.2",
+    "fastmcp>=4.1.4,<4.3",
 ]
 
 # Deep Agents adds context management, virtual files, and delegated work.
@@ -153,15 +153,15 @@ all-backends = [
 
 # Different LLM providers
 aws = [
-    "langchain-aws >= 1.9.1, < 1.10",
+    "langchain-aws>=1.9.1,<1.11",
 ]
 
 anthropic = [
-    "langchain-anthropic >= 1.7.6, < 1.8",
+    "langchain-anthropic>=1.7.6,<1.10",
 ]
 
 google-vertexai = [
-    "langchain-google-vertexai >= 3.2.5, < 3.3",
+    "langchain-google-vertexai>=3.2.5,<3.4",
 ]
 
 google-genai = [
@@ -169,7 +169,7 @@ google-genai = [
 ]
 
 openai = [
-    "langchain-openai >= 1.7.3, < 1.8",
+    "langchain-openai>=1.7.3,<1.9",
 ]
 
 openai-aiohttp = [
