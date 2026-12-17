@@ -80,14 +80,14 @@ def test_new_chat_updates_url_and_agent_change_starts_a_new_conversation(page):
     assert not app.exception
     first_new_thread = app.session_state.thread_id
     assert first_new_thread != "saved-thread"
-    assert app.query_params["thread_id"] == [first_new_thread]
+    assert app.query_params["thread_id"] == first_new_thread
     assert "Saved reply" not in app.chat_message[0].markdown[0].value
 
     app.selectbox[0].select("second-agent").run()
     assert not app.exception
-    assert app.query_params["agent"] == ["second-agent"]
+    assert app.query_params["agent"] == "second-agent"
     assert app.session_state.thread_id != first_new_thread
-    assert app.query_params["thread_id"] == [app.session_state.thread_id]
+    assert app.query_params["thread_id"] == app.session_state.thread_id
     assert client.agent == "second-agent"
     assert len(client.history_calls) == 1
 

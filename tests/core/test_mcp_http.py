@@ -212,12 +212,22 @@ async def test_http_sse_result_limit_is_bounded_and_configurable(http_mcp_server
 
     loaded = await load_mcp_tools({"remote": http_config(mode="legacy", max_sse_event_size=event_limit)})
     tool = next(tool for tool in loaded["remote"] if tool.name == "remote_large")
+    # LangChain converts transport errors to tool messages. Keep the original cause for the limit check.
+    error_handler = Mock(wraps=tool.handle_tool_error)
+    tool.handle_tool_error = error_handler
+    call = {"name": tool.name, "args": {}, "id": "large", "type": "tool_call"}
+    result = await asyncio.wait_for(tool.ainvoke(call), timeout=5)
     if event_limit is None:
-        with pytest.raises(MCPError, match="SSE stream failed:.*1048576 byte limit"):
-            await asyncio.wait_for(tool.ainvoke({}), timeout=5)
+        assert result.status == "error"
+        assert result.artifact is None
+        assert "MCPError" in result.content[0]["text"]
+        cause = error_handler.call_args.args[0].__cause__
+        assert isinstance(cause, MCPError)
+        assert "SSE stream failed" in str(cause)
+        assert "1048576 byte limit" in str(cause)
     else:
-        result = await asyncio.wait_for(tool.ainvoke({}), timeout=5)
-        assert result[0]["text"] == "x" * 600_000
+        assert result.status == "success"
+        assert result.content[0]["text"] == "x" * 600_000
 
     assert http_mcp_server.calls == ["large"]
     assert sum(method == "tools/call" for method, _ in http_mcp_server.requests) == 1

@@ -87,7 +87,10 @@ def test_parallel_mcp_questions_survive_process_replacement_without_replaying_hi
                     )
                     second = resumed.custom_data["interrupts"]
                     assert len(second) == 2
-                    assert {item["id"] for item in second} == {item["id"] for item in first.pending_interrupts}
+                    # LangGraph assigns a new ID to each question in the next round.
+                    second_ids = {item["id"] for item in second}
+                    assert len(second_ids) == 2
+                    assert second_ids.isdisjoint(item["id"] for item in first.pending_interrupts)
                 api.restart()
                 before_read = event_file.read_text()
                 with AgentClient(api.url, auth_secret=api.secret, timeout=15) as client:

@@ -25,8 +25,8 @@ interpreter and dependencies for installation and tests.
 Use ``--extra all`` instead of the earlier ``--all-extras`` flag. The ``all``
 extra includes the complete feature set. It avoids selecting the incompatible
 ``langfuse-v2``, ``langfuse-v3``, ``langfuse-v4``, and ``langfuse-v5`` alternatives together.
-To test all features with another SDK generation, add one selector, such as
-``--extra all --extra langfuse-v2``. The dependencies must resolve together.
+To test SDK v2 or v3, use ``--no-dev --group tests`` with the selected extra.
+See :doc:`installation` for the full command.
 
 The local suite needs no external service or model credentials. It includes
 temporary SQLite databases, in-process HTTP transports, and local MCP stdio
@@ -627,6 +627,34 @@ used local HTTP interception, not live Langfuse servers. A final focused rerun
 of the observability and SDK wire tests passed 20 tests on each of those three
 SDK versions. The rebuilt base wheel also passed two application lifespans, fake-model invocation, SQLite persistence,
 and resource cleanup without model-provider or Deep Agents extras.
+
+Dependency audit
+----------------
+
+The ``Dependency audit`` workflow checks the committed ``uv.lock`` against
+PyPI advisories. It runs with the build and test workflow, before publication,
+and daily at 05:17 UTC. You can also start it manually in GitHub Actions.
+An advisory or a failed dependency check fails the job.
+
+The audit runs on Linux with Python 3.11–3.14. It exports each Langfuse SDK
+separately. SDK v4 and v5 include all dependency groups. SDK v2 and v3 omit
+``lint`` and the aggregate ``dev`` group because of the ``packaging`` conflict.
+The tests, documentation tools, and client dependencies stay in each export.
+
+To check the default SDK with Python 3.13, run these commands from the
+repository root. The audit uses the locked versions and hashes. It does not
+install the project or its dependencies.
+
+.. code-block:: bash
+
+   (
+     set -e
+     uv lock --check
+     requirements=$(mktemp)
+     trap 'rm -f "$requirements"' EXIT
+     uv export --frozen --no-emit-local --quiet --all-groups --extra all -o "$requirements"
+     uv tool run --python 3.13 pip-audit==2.10.1 --disable-pip --require-hashes --strict -r "$requirements"
+   )
 
 Dependency update review
 ------------------------

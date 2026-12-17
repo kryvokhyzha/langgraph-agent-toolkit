@@ -137,14 +137,15 @@ the complete feature set without selecting those alternatives together:
 
    uv sync --frozen --no-install-project --extra all
 
-To use the same features with SDK v2, add one selector:
+For SDK v2 or v3, install the tests without the default development group.
+The lint tools require a newer version of ``packaging`` than these SDKs allow.
 
 .. code-block:: bash
 
-   uv sync --frozen --no-install-project --extra all --extra langfuse-v2
+   uv sync --frozen --no-install-project --no-dev --group tests --extra all --extra langfuse-v2
 
-Use ``langfuse-v3``, ``langfuse-v4``, or ``langfuse-v5`` in the same way. All selected dependencies
-must have compatible requirements. See :doc:`testing` for isolated SDK checks.
+Use ``langfuse-v3`` in place of ``langfuse-v2`` for SDK v3. SDK v4 and v5
+support the default development group. See :doc:`testing` for isolated SDK checks.
 
 Configuration
 ~~~~~~~~~~~~~

@@ -322,8 +322,9 @@ package maintenance. Keep shared project rules in this file.
   selects all four incompatible SDK selectors. The `all` extra includes every
   feature through the existing umbrella extras and does not force a selector.
   The default lockfile selection uses SDK v5. SDK v5 requires server >=4.59.0;
-  use `langfuse-v4` for server v3. Use `--extra all --extra langfuse-v2` for the
-  same features with SDK v2 when all requirements are compatible.
+  use `langfuse-v4` for server v3. For SDK v2 or v3, use
+  `--extra all --extra langfuse-v2 --no-dev --group tests` or replace the
+  selector with `langfuse-v3`. The lint tools need a newer `packaging` version.
   `all-observability` includes generic `langfuse`, `langsmith`, and `phoenix`.
 - **Dev / lint / test / docs**: Use the matching `[dependency-groups]` group.
   Groups are local source-checkout tools, not published wheel extras. The

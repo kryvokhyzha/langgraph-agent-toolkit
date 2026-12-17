@@ -11,6 +11,17 @@ The service binds each stored conversation to a user and an agent. The public
 Existing raw thread IDs need an explicit migration before the service can read
 them through the new API.
 
+Upgrade from 0.11.0 to 0.11.1
+-----------------------------
+
+Refresh the application lockfile and rebuild the API and UI images.
+LangGraph and LangSmith now use ``meteorjson``. Check that other dependencies
+do not install ``orjson``. See :doc:`dependency_updates` for the security review.
+
+For multi-round MCP questions, use the IDs from the latest response or
+the current history page. LangGraph assigns new IDs to the next round.
+See :doc:`mcp` for the resume format and tool error handling.
+
 Upgrade from 0.10.x to 0.11.0
 -----------------------------
 
@@ -319,10 +330,10 @@ Review Deep Agents document inputs
 ----------------------------------
 
 The ``deepagents`` extra now requires ``deepagents>=0.7.32,<0.8``.
-The ``langsmith`` extra requires ``>=0.14.14,<0.15``.
+The ``langsmith`` extra requires ``>=0.16.12,<0.17``.
 Resolve the complete application dependency set and review its lockfile.
-Core now requires ``>=1.7.0,<1.8``. The OpenAI integration requires
-``>=1.7.3,<1.8``. The PostgreSQL saver requires ``>=3.2.0,<3.3``.
+Core now requires ``>=1.9.4,<1.10``. The OpenAI integration requires
+``>=1.7.3,<1.8``. The PostgreSQL saver requires ``>=3.3.0,<3.4``.
 Remove conflicting application pins before resolving the lockfile.
 See :doc:`dependency_updates` for all selected versions.
 
