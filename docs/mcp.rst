@@ -454,6 +454,83 @@ authentication, custom transports, or client callbacks.
 MCP resource and prompt APIs remain separate from tool discovery.
 This integration does not add remote resources or prompts to an agent implicitly.
 
+Run the Knowledge Assistant
+---------------------------
+
+Install the extras in the source checkout as shown above.
+Run the same question against two local HTTP gateways.
+The script calls ``AgentClient.ainvoke()`` through an in-process HTTP transport.
+It uses a synthetic MCP server and fixed model responses.
+It needs no cloud credentials.
+
+.. code-block:: bash
+
+   uv run python scripts/python/12-knowledge-assistant.py
+
+The north library opens at 09:00. The south library opens at 11:00.
+Each answer cites its own handbook.
+The chat model selects a passage by number.
+The graph quotes the selected text and cites the source from the tool result.
+It treats the passages as untrusted data.
+
+For deployment, edit the trusted ``PROFILES`` in
+``scripts/python/knowledge_assistant.py`` to match your LiteLLM routes.
+Use one profile per service and keep checkpoint storage separate.
+Set these common values in the service environment or ``.env`` file.
+
+.. code-block:: text
+
+   AGENT_PATHS='["scripts.python.knowledge_assistant:agent"]'
+   DEFAULT_AGENT=knowledge-assistant
+   BACKGROUND_ENABLED=false
+
+For ``north``, use ``north-chat`` and ``north-embed`` with 768 dimensions.
+
+.. code-block:: text
+
+   MCP_SERVERS='{"north":{"transport":"http","url":"https://north.litellm.example.com/mcp","tool_allowlist":["search_knowledge","get_knowledge_context"]}}'
+   MCP_AGENT_SERVERS='{"knowledge-assistant":["north"]}'
+
+For ``south``, use ``south-chat`` and ``south-embed`` with 1024 dimensions.
+
+.. code-block:: text
+
+   MCP_SERVERS='{"south":{"transport":"http","url":"https://south.litellm.example.com/mcp","tool_allowlist":["search_knowledge","get_knowledge_context"]}}'
+   MCP_AGENT_SERVERS='{"knowledge-assistant":["south"]}'
+
+Use a secret manager to set ``LITELLM_API_KEY`` in each worker's process environment.
+Supply the raw virtual key for that deployment without the ``Bearer`` prefix.
+The example requires this variable and never falls back to ``OPENAI_API_KEY``.
+The chat and embedding clients use the key directly.
+The example builds the MCP ``Authorization: Bearer <key>`` header from the same key.
+Omit ``headers`` and ``headers_env`` from this example's MCP settings.
+The ``DOCUMENTS_MCP_AUTH`` variable above belongs to the separate documents example.
+Leave ``OPENAI_CUSTOM_HEADERS``, ``OPENAI_PROJECT_ID``, ``OPENAI_ORG_ID``, and
+``OPENAI_ORGANIZATION`` unset to prevent the SDK from adding other headers.
+Set separate API authentication with ``AUTH_SECRET`` or ``AUTH_USERS``.
+Keep Qdrant credentials on the MCP server.
+Restrict each gateway token to its models, tools, and authorized documents.
+Disable embedding fallback on the gateway. Verify that the route honors
+``disable_fallbacks`` and uses the same embedding space as the index.
+
+Match ``SEARCH``, ``CONTEXT``, and ``tool_allowlist`` to the exact gateway
+``tools/list`` names. The toolkit adds the server prefix after this check.
+The application sends only ``query_vector`` to search.
+If a hit needs more context, it sends the original ``document_ref`` with
+``point_id``, ``document_id``, and ``revision_id``.
+See ``scripts/python/knowledge_gateway.py`` for the structured results.
+The assistant marks ``incomplete`` evidence and discards retired revisions.
+It distinguishes ``no_results``, ``unavailable``, and ``revision_unavailable``.
+
+Start the example factory. It checks the profile before discovery and calls
+the toolkit's ``create_app()``. After authentication, this app rejects model
+and ``agent_config`` overrides on invoke and both stream routes.
+Keep background jobs disabled because they use a separate request format.
+
+.. code-block:: bash
+
+   uv run uvicorn scripts.python.knowledge_assistant:create_app --factory --port 8080
+
 Verify a deployment
 -------------------
 
