@@ -203,7 +203,7 @@ langfuse-v5 = [
 ]
 
 langsmith = [
-    "langsmith >= 0.16.12, < 0.17",
+    "langsmith>=0.16.12,<0.19",
 ]
 
 phoenix = [
