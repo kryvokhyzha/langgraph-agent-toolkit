@@ -44,7 +44,7 @@ dependencies = [
     "langgraph-checkpoint >= 4.4.1, < 4.5",
     "langgraph-checkpoint-sqlite >= 3.2.0, < 3.3",
     "langgraph-checkpoint-postgres >= 3.3.0, < 3.4",
-    "langgraph-prebuilt >= 1.1.3, < 1.2",
+    "langgraph-prebuilt>=1.1.3,<1.3",
     "langgraph-supervisor ~= 0.0.31",
     "psycopg[binary,pool] ~= 3.2.4",
     "pydantic >= 2.11.1, < 2.13.5; python_version < '3.14'",
@@ -121,7 +121,7 @@ background = [
 # MCP tools for LangChain agents
 mcp = [
     "langchain[mcp] >= 1.6.0, < 1.7",
-    "fastmcp >= 4.1.4, < 4.2",
+    "fastmcp>=4.1.4,<4.3",
 ]
 
 # Deep Agents adds context management, virtual files, and delegated work.
@@ -153,15 +153,15 @@ all-backends = [
 
 # Different LLM providers
 aws = [
-    "langchain-aws >= 1.9.1, < 1.10",
+    "langchain-aws>=1.9.1,<1.11",
 ]
 
 anthropic = [
-    "langchain-anthropic >= 1.7.6, < 1.8",
+    "langchain-anthropic>=1.7.6,<1.10",
 ]
 
 google-vertexai = [
-    "langchain-google-vertexai >= 3.2.5, < 3.3",
+    "langchain-google-vertexai>=3.2.5,<3.4",
 ]
 
 google-genai = [
@@ -169,7 +169,7 @@ google-genai = [
 ]
 
 openai = [
-    "langchain-openai >= 1.7.3, < 1.8",
+    "langchain-openai>=1.7.3,<1.9",
 ]
 
 openai-aiohttp = [
